@@ -205,7 +205,7 @@ footer { font-size: 0.8rem; color: var(--ink-3); padding-block: 0 2rem; }
   :root { color-scheme: light; --surface: #fff; --ink: #000; --crit-text: #a82424; }
 }
 
-/* ---------- v2: tema, registro e modo administração (vindos do painel Aires Gama) ---------- */
+
 .tema { display: inline-flex; align-items: center; gap: 0.4rem; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; font-size: 0.88rem; }
 .tema svg { width: 1rem; height: 1rem; }
 .login-card .tema { justify-self: start; }
@@ -405,7 +405,6 @@ async function abrir(senha) {
   return new Response(new Blob([bruto]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
 }
 
-// ---------- tema claro / escuro (mesmo botão do painel Aires Gama) ----------
 const escuroSistema = () => matchMedia("(prefers-color-scheme: dark)").matches;
 const temaAtual = () => document.documentElement.dataset.theme || (escuroSistema() ? "dark" : "light");
 function rotularTema() {
@@ -431,7 +430,7 @@ function preparar(dados) {
   AL.forEach(a => { a.busca = a.nome.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); });
   NB = AL.some(a => a.g.some(g => g.b[3] !== null)) ? 4 : 3;
 }
-// Cada nota: [1º, 2º, 3º, 4º, freq., exame final, média final], em décimos (a v1 trazia só [1º, 2º, 3º, freq.]).
+
 function linhaNota(x) {
   const [b1, b2, b3, b4, fr, ex, mf] = x.length === 4 ? [x[0], x[1], x[2], null, x[3], null, null] : x;
   const b = [b1, b2, b3, b4], ok = b1 !== null && b2 !== null && b3 !== null, fin = ok && b4 !== null;
@@ -439,8 +438,7 @@ function linhaNota(x) {
   return { b, ok, s, fin, s4: fin ? s + b4 : null, soma: lanc.reduce((x, y) => x + y, 0), n: lanc.length, fr, ex: ex ?? null, mf: mf ?? null };
 }
 
-// Situação de uma nota com a regra atual (em décimos), como no painel Aires Gama:
-// antes do 4º bimestre, precisa = regra − (1º + 2º + 3º); com o 4º lançado, resultado final pela soma dos quatro.
+
 function sit(g, regra = E.regra) {
   if (!g.ok) return { st: "sem", prec: null };
   if (g.fin) return g.s4 >= regra ? { st: "gar", prec: regra - g.s4, fin: true } : { st: "rec", prec: null, fin: true, falta: regra - g.s4 };
@@ -467,8 +465,7 @@ function resumoAluno(a, regra = E.regra) {
 
 const alunosFiltro = () => AL.filter(a => E.turma === null || a.t === E.turma);
 
-// ---------- filtros ----------
-// Conteúdo dos filtros: refeito quando os dados mudam (login ou carga de arquivos). Os eventos são ligados uma vez só, logo abaixo.
+
 function montarFiltros() {
   if (E.turma !== null && E.turma >= NT) E.turma = null;
   if (E.disc !== null && E.disc >= ND) E.disc = null;
@@ -489,7 +486,6 @@ function syncFiltros() {
     : "sem arredondamento: soma de 24 nos quatro bimestres (visão mais conservadora)";
 }
 
-// ---------- KPIs e leitura ----------
 function kpis(lista) {
   const R = lista.map(a => resumoAluno(a));
   const emRec = R.filter(r => r.rec).length, casos = R.reduce((n, r) => n + r.rec, 0), aten = R.reduce((n, r) => n + r.aten, 0), gar = R.filter(r => r.tudo).length;
@@ -544,8 +540,8 @@ function insights(lista, R) {
   $("insights").innerHTML = it.map(s => `<li>${s}</li>`).join("");
 }
 
-// ---------- mapa de calor ----------
-function corRisco(f) {  // uma só matiz: vermelho, do fundo neutro ao forte
+
+function corRisco(f) {  
   if (!f) return { bg: "var(--surface-2)", fg: "var(--ink)" };
   const p = Math.round(18 + 72 * Math.min(1, f / 0.5));
   return { bg: `color-mix(in oklab, var(--crit) ${p}%, var(--surface-2))`, fg: p >= 55 ? "#fff" : "var(--ink)" };
@@ -583,7 +579,7 @@ $("heat").addEventListener("click", ev => {
   $("sec-tabela").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
-// ---------- trajetórias ----------
+
 function trajetorias() {
   const W = 300, H = 150, ml = 26, mr = 34, mt = 8, mb = 20;
   const IDX = [...Array(NB).keys()];
@@ -604,7 +600,7 @@ function trajetorias() {
       return `<g class="${fade}"><polyline class="ln" style="stroke:var(${SERIE[j % SERIE.length]})" points="${pts.map(p => p.join(",")).join(" ")}"/>` +
         v.map((m, i) => m === null ? "" : `<circle class="pt" r="4.5" cx="${x(i)}" cy="${y(m)}" style="fill:var(${SERIE[j % SERIE.length]})" data-tip="${esc(`${D.turmas[j].nome} · ${d}\n${i + 1}º bimestre: média ${n1(m)}`)}"/>`).join("") + `</g>`;
     }).join("");
-    // rótulos no fim das linhas, afastados para não colidir
+    
     const fim = D.turmas.map((t, j) => { const v = medias[k][j], u = v.map((m, i) => m === null ? -1 : i).reduce((a, b) => Math.max(a, b), -1);
       return { j, u, y: u < 0 ? null : y(v[u]) }; }).filter(o => o.y !== null).sort((a, b) => a.y - b.y);
     for (let i = 1; i < fim.length; i++) if (fim[i].y - fim[i - 1].y < 11) fim[i].y = fim[i - 1].y + 11;
@@ -615,7 +611,7 @@ function trajetorias() {
   }).join("");
 }
 
-// ---------- prioridades ----------
+
 function prioridades(lista) {
   const R = lista.map(a => ({ a, r: resumoAluno(a) })).filter(o => o.r.rec || o.r.aten)
     .sort((x, y) => y.r.rec - x.r.rec || y.r.peso - x.r.peso || x.a.nome.localeCompare(y.a.nome, "pt-BR"));
@@ -635,7 +631,7 @@ function prioridades(lista) {
 $("prio-mais").addEventListener("click", () => { E.prioTodos = !E.prioTodos; prioridades(alunosFiltro()); });
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-a]"); if (b) ficha(AL.find(a => a.i === +b.dataset.a)); });
 
-// ---------- tabela ----------
+
 function tabela() {
   const discs = E.disc === null ? [...Array(ND).keys()] : [E.disc];
   let lista = alunosFiltro().filter(a => !E.busca || a.busca.includes(E.busca));
@@ -662,7 +658,7 @@ function tabela() {
     <p class="note">${num(lista.length)} estudantes. Passe o mouse numa nota para ver os bimestres.</p>`;
 }
 
-// ---------- ficha ----------
+
 function spark(b) {
   const pts = b.slice(0, NB).map((v, i) => v === null ? null : [6 + i * 58 / (NB - 1), 3 + (100 - v) * 16 / 100]).filter(Boolean);
   return `<svg class="spark" viewBox="0 0 70 22" aria-hidden="true"><line x1="0" x2="70" y1="${3 + 40 * 16 / 100}" y2="${3 + 40 * 16 / 100}"/><polyline points="${pts.map(p => p.join(",")).join(" ")}"/>${pts.map(p => `<circle r="2.2" cx="${p[0]}" cy="${p[1]}"/>`).join("")}</svg>`;
@@ -684,7 +680,7 @@ function ficha(a) {
 window.addEventListener("afterprint", () => document.body.classList.remove("imprimindo"));
 $("ficha").addEventListener("click", ev => { if (ev.target === $("ficha")) $("ficha").close(); });
 
-// ---------- conferência ----------
+
 function conferencia() {
   if (!D.avisos.length) { $("conf").innerHTML = `<p class="note">Boletins e atas conferem em todas as notas.</p>`; return; }
   const ata = D.avisos.filter(v => v.tipo === "ata"), outros = D.avisos.filter(v => v.tipo !== "ata");
@@ -693,7 +689,7 @@ function conferencia() {
     (outros.length ? `<p class="sub" style="margin-top:.6rem">Outros registros:</p><ul class="avisos">${outros.map(v => `<li><b>${esc(nomeProprio(v.nome))}</b> ${esc(v.texto)}</li>`).join("")}</ul>` : "");
 }
 
-// ---------- tooltip ----------
+
 const tip = $("tip");
 document.addEventListener("pointerover", ev => { const el = ev.target.closest("[data-tip]"); if (!el) { tip.hidden = true; return; } tip.textContent = el.dataset.tip; tip.hidden = false; });
 document.addEventListener("pointermove", ev => { if (tip.hidden) return;
