@@ -366,7 +366,7 @@ ul.pend { display: grid; gap: 0.35rem; padding-left: 1.1rem; margin: 0.4rem 0 0;
       <div id="tabela"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="sec-conf" hidden>
       <div class="panel-head"><h2>Conferência dos dados</h2><span class="sub">diferenças entre os boletins e as atas do sistema</span></div>
       <div id="conf"></div>
     </section>
@@ -536,7 +536,7 @@ function insights(lista, R) {
     const finRec = lista.reduce((n, a) => n + a.g.filter(g => g.fin && sit(g).st === "rec").length, 0);
     it.push(`O 4º bimestre já foi lançado em <b>${num(fins)} notas</b> (${ds.map(esc).join(", ")}): nelas o painel mostra o resultado final${finRec ? `, com ${num(finRec)} abaixo de ${tr(E.regra)} pontos` : ", todas aprovadas"}.`);
   }
-  if (D.avisos.length) it.push(`Há <b>${num(D.avisos.length)} pontos de conferência</b> entre boletins e atas (ver o fim da página).`);
+  if (ADM && D.avisos.length) it.push(`Há <b>${num(D.avisos.length)} pontos de conferência</b> entre boletins e atas (ver o fim da página).`);
   $("insights").innerHTML = it.map(s => `<li>${s}</li>`).join("");
 }
 
@@ -1067,6 +1067,7 @@ function dlgPin() {
 function ativarAdmin(a) { ADM = a; mostrarAdmin(); }
 function mostrarAdmin() {
   $("admin-bar").hidden = !ADM;
+  if ($("sec-conf").hidden === !!ADM) { $("sec-conf").hidden = !ADM; if (D && D.alunos.length) render(); }
   $("adm").hidden = !!ADM || !(lsLer(CHAVE_LS) || location.hash === "#admin");
   if (!ADM) return;
   $("adm-repo").textContent = ` · github.com/${ADM.owner}/${ADM.repo}`;
@@ -1193,7 +1194,7 @@ function aplicarArquivos() {
   D.disciplinas = DISC_ORDEM.map(d => DISC_CURTO[d]);
   D.ano = novo.ano || D.ano || null;
   D.data = todas.map(t => t.data).filter(Boolean).sort((a, b) => dataNum(a) < dataNum(b) ? -1 : 1).pop() || D.data;
-  registrar(`Boletins carregados: ${plural(nomes.size, "turma", "turmas")} (${[...nomes].join(", ")}), dados de ${datas.join(" e ") || "data não informada"}. ${plural(novos, "estudante novo", "estudantes novos")}, ${plural(sairam, "saiu", "saíram")}. ${plural(novo.avisos.length, "ponto de conferência", "pontos de conferência")}.`);
+  registrar(`Boletins carregados: ${plural(nomes.size, "turma", "turmas")} (${[...nomes].join(", ")}), dados de ${datas.join(" e ") || "data não informada"}. ${plural(novos, "estudante novo", "estudantes novos")}, ${plural(sairam, "saiu", "saíram")}.`);
   PREVIA = null;
   ALTERADO++;
   preparar(D);
